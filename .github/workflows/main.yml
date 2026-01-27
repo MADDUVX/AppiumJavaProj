@@ -1,12 +1,21 @@
-name: Maven Test Automation
+name: Cucumber Test Automation
 
 on:
+  push:
+    branches: [ "main" ]
+  pull_request:
+    branches: [ "main" ]
   schedule:
     - cron: "56 1 */2 * *"   # Runs at 01:56 UTC every 2 days (7:26 AM IST)
+  workflow_dispatch:          # 👈 Enables manual run from Actions tab
 
 jobs:
-  test:
+  cucumber-tests:
     runs-on: ubuntu-latest
+
+    strategy:
+      matrix:
+        tag: [ "@smoke", "@regression", "@api" ]
 
     steps:
       - name: Checkout repository
@@ -26,5 +35,5 @@ jobs:
           restore-keys: |
             ${{ runner.os }}-maven-
 
-      - name: Run Maven tests
-        run: mvn clean test
+      - name: Run Cucumber tests with tag ${{ matrix.tag }}
+        run: mvn clean test -Dcucumber.filter.tags="${{ matrix.tag }}"
